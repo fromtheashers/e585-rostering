@@ -20,6 +20,13 @@ The roster is a stained-glass window: a member's jewel colour fills an assigned 
 - Unexpected page errors offer a retry and a path home. Error text explains a recovery step without exposing implementation details.
 - Respect reduced motion, visible keyboard focus and both system colour themes. Use long sample names and labels when checking layout changes.
 
+## Motion
+
+- Motion helpers live in `src/components/motion.tsx`; their styles are under "Motion details" in `globals.css`. Everything uses transform, opacity or a one-off `clip-path`, and reduced motion turns it off.
+- A pane that fills while the window is on screen spreads its jewel colour from the tap (460ms). Panes already filled when a page opens just appear. Filling the last required role adds a short burst of white shards (360ms), the app's only celebration.
+- Yes / Maybe / No controls have one gliding pill (240ms). Inline confirmations grow from the tapped button (150ms). PIN rules tick off while typing.
+- The loading screen is shaped like the home page, roster window included, with a soft sweep.
+
 ## Current verification
 
 See `docs/ui-ux-audit-2026-11-12.md` for findings, implemented improvements, checks and limits. Existing raster icons are retained; no new images were produced for this pass.

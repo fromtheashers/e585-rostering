@@ -1,6 +1,6 @@
 "use client";
 
-import { startTransition, useActionState, useEffect, useRef, useState, type ReactNode } from "react";
+import { startTransition, useActionState, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useFormStatus } from "react-dom";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
@@ -44,10 +44,12 @@ export function AutoSeg({
   wide?: boolean;
 }) {
   const [current, pick] = useBackgroundSave(action, name, value, hidden);
+  const group = useGlidingPill(current);
   // The form only scopes the radio group, so arrow keys stay within this row. It never submits.
   return (
     <form onSubmit={(e) => e.preventDefault()}>
-      <div className={`seg${wide ? " wide" : ""}`} role="radiogroup" aria-label={label}>
+      <div ref={group} className={`seg${wide ? " wide" : ""}`} role="radiogroup" aria-label={label}>
+        <span className="seg-pill" aria-hidden />
         {options.map((o) => (
           <label key={o.value}>
             <input type="radio" name={name} value={o.value} checked={current === o.value} onChange={() => pick(o.value)} />
@@ -57,6 +59,48 @@ export function AutoSeg({
       </div>
     </form>
   );
+}
+
+/**
+ * One pill sits behind the chosen option and slides to the next choice instead of jumping.
+ * Until the page's script runs, the chosen option draws its own background, so nothing is missing.
+ */
+function useGlidingPill(current: string | null) {
+  const group = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const g = group.current;
+    const pill = g?.querySelector<HTMLElement>(".seg-pill");
+    if (!g || !pill) return;
+    const place = (animate: boolean) => {
+      const label = g.querySelector("input:checked")?.closest("label");
+      if (!label) {
+        pill.style.opacity = "0";
+        return;
+      }
+      if (!animate) pill.style.transition = "none";
+      pill.style.width = `${label.offsetWidth}px`;
+      pill.style.transform = `translateX(${label.offsetLeft}px)`;
+      pill.style.opacity = "1";
+      if (!animate) {
+        void pill.offsetWidth; // apply the jump before turning the slide back on
+        pill.style.transition = "";
+      }
+    };
+    // The first placement jumps into position; later choices glide.
+    place(g.classList.contains("has-pill"));
+    g.classList.add("has-pill");
+    // A resize (the phone turning, text getting bigger) moves the pill without a slide. The
+    // observer reports once as soon as it starts, so only a real change in width counts.
+    let width = g.offsetWidth;
+    const ro = new ResizeObserver(() => {
+      if (g.offsetWidth === width) return;
+      width = g.offsetWidth;
+      place(false);
+    });
+    ro.observe(g);
+    return () => ro.disconnect();
+  }, [current]);
+  return group;
 }
 
 /**
@@ -200,21 +244,38 @@ export function ConfirmButton({
   const [asking, setAsking] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
   const cancel = useRef<HTMLButtonElement>(null);
+  const ask = useRef<HTMLSpanElement>(null);
+  const from = useRef<number | null>(null);
   const previous = useRef(false);
   useEffect(() => {
     if (asking) cancel.current?.focus();
     else if (previous.current) trigger.current?.focus();
     previous.current = asking;
   }, [asking]);
+  // The question grows out of the button that was tapped, wherever it sat in the row.
+  useLayoutEffect(() => {
+    const el = ask.current;
+    if (!asking || !el || from.current === null) return;
+    el.style.transformOrigin = `${from.current - el.getBoundingClientRect().left}px 50%`;
+  }, [asking]);
   if (!asking) {
     return (
-      <button ref={trigger} type="button" className={className} onClick={() => setAsking(true)}>
+      <button
+        ref={trigger}
+        type="button"
+        className={className}
+        onClick={(e) => {
+          const r = e.currentTarget.getBoundingClientRect();
+          from.current = r.left + r.width / 2;
+          setAsking(true);
+        }}
+      >
         {children}
       </button>
     );
   }
   return (
-    <span className="actions" role="group" aria-label={question} onKeyDown={(e) => {
+    <span ref={ask} className="actions confirm-ask" role="group" aria-label={question} onKeyDown={(e) => {
       if (e.key === "Escape") {
         e.preventDefault();
         setAsking(false);
@@ -348,4 +409,77 @@ export function TouchActive() {
     return () => document.removeEventListener("touchstart", noop);
   }, []);
   return null;
+}
+
+const PIN_OK = /^\d{4,6}$/;
+
+/**
+ * The fields for making a PIN, with its rules ticking off as you type rather than after
+ * pressing the button. The server still checks the same rules.
+ */
+export function NewPinFields({
+  pinLabel = "New PIN",
+  confirmLabel = "Type it again",
+  confirm = true,
+  autoFocus,
+  className = "input pin",
+}: {
+  pinLabel?: string;
+  confirmLabel?: string;
+  confirm?: boolean;
+  autoFocus?: boolean;
+  className?: string;
+}) {
+  const [pin, setPin] = useState("");
+  const [again, setAgain] = useState("");
+  const pinRef = useRef<HTMLInputElement>(null);
+  const rulesId = useId();
+  // A form that clears itself after saving clears these too, so the ticks clear with it.
+  useEffect(() => {
+    const form = pinRef.current?.form;
+    if (!form) return;
+    const clear = () => {
+      setPin("");
+      setAgain("");
+    };
+    form.addEventListener("reset", clear);
+    return () => form.removeEventListener("reset", clear);
+  }, []);
+  const input = { className, type: "password", inputMode: "numeric", pattern: "[0-9]{4,6}", maxLength: 6, required: true, autoComplete: "new-password" } as const;
+  const rules = [
+    { met: PIN_OK.test(pin), text: "4 to 6 digits" },
+    ...(confirm ? [{ met: PIN_OK.test(pin) && pin === again, text: "Both PINs match" }] : []),
+  ];
+  const pinField = (
+    <div className="field">
+      <label htmlFor="pin">{pinLabel}</label>
+      <input {...input} ref={pinRef} id="pin" name="pin" autoFocus={autoFocus} aria-describedby={rulesId} onInput={(e) => setPin(e.currentTarget.value)} />
+    </div>
+  );
+  return (
+    <>
+      {confirm ? (
+        <div className="field-pair">
+          {pinField}
+          <div className="field">
+            <label htmlFor="confirm">{confirmLabel}</label>
+            <input {...input} id="confirm" name="confirm" aria-describedby={rulesId} onInput={(e) => setAgain(e.currentTarget.value)} />
+          </div>
+        </div>
+      ) : (
+        pinField
+      )}
+      <ul className="rules" id={rulesId}>
+        {rules.map((r) => (
+          <li key={r.text} className={r.met ? "met" : undefined}>
+            <span className="rule-tick" aria-hidden>
+              {r.met ? <Check size={12} strokeWidth={3} /> : null}
+            </span>
+            {r.text}
+            <span className="visually-hidden">{r.met ? ", done" : ", not yet"}</span>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
 }

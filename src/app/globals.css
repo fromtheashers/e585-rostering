@@ -1458,12 +1458,10 @@ details.disclose[open] > summary svg {
 
 /* ---------- Loading ---------- */
 
-/* Appears only if the page takes longer than a blink, then gently pulses. */
+/* Appears only if the page takes longer than a blink. */
 .loading {
   opacity: 0;
-  animation:
-    loading-in 200ms var(--ease-out) 150ms forwards,
-    loading-pulse 1.4s ease-in-out 350ms infinite;
+  animation: loading-in 200ms var(--ease-out) 150ms forwards;
 }
 
 @keyframes loading-in {
@@ -1472,19 +1470,19 @@ details.disclose[open] > summary svg {
   }
 }
 
-@keyframes loading-pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.6;
-  }
-}
-
 .bone {
+  --sweep: rgb(255 255 255 / 0.6);
+  position: relative;
+  display: block;
+  overflow: hidden;
   background: var(--panel);
   border-radius: var(--radius-sm);
+}
+
+@media (prefers-color-scheme: dark) {
+  .bone {
+    --sweep: rgb(255 255 255 / 0.06);
+  }
 }
 
 .bone-title {
@@ -1492,10 +1490,22 @@ details.disclose[open] > summary svg {
   width: min(420px, 80%);
 }
 
+/* The greeting usually wraps onto a second line. */
+.bone-title.second {
+  width: min(300px, 58%);
+  margin-top: 4px;
+}
+
 .bone-line {
   height: 18px;
   width: min(240px, 55%);
-  margin-top: 14px;
+  margin-top: 12px;
+}
+
+.bone-head {
+  height: 22px;
+  width: 140px;
+  margin-bottom: 12px;
 }
 
 .bone-block {
@@ -1505,6 +1515,222 @@ details.disclose[open] > summary svg {
 
 .bone-block.short {
   height: 120px;
+}
+
+/* An empty window: the same frame and panes as the real roster, so nothing moves when it lands. */
+.pane.bone-pane {
+  background: var(--glass);
+}
+
+.bone-chip {
+  height: 14px;
+  width: 56%;
+  border-radius: 6px;
+}
+
+.bone-chip.wide {
+  height: 20px;
+  width: 72%;
+}
+
+/* W5 Skeleton Sweep: a soft band of light passes across each block. */
+@media (prefers-reduced-motion: no-preference) {
+  .bone::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, var(--sweep), transparent);
+    transform: translateX(-100%);
+    animation: bone-sweep 1.5s cubic-bezier(0.4, 0, 0.2, 1) 350ms infinite;
+  }
+}
+
+@keyframes bone-sweep {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/* ---------- Motion details ---------- */
+
+/* A pane that fills while you watch: its colour spreads from the tap over the clear glass. */
+.fill {
+  position: relative;
+  flex: 1;
+  display: flex;
+  min-width: 0;
+  background: var(--glass);
+}
+
+.fill > .pane {
+  flex: 1;
+}
+
+.window > li:first-child > .fill,
+.window > li:first-child > .fill > .pane {
+  border-top-left-radius: 15px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fill.is-filling > .pane {
+    animation: pane-fill 460ms var(--ease-out) both;
+  }
+}
+
+@keyframes pane-fill {
+  from {
+    clip-path: circle(0 at var(--fx, 50%) var(--fy, 50%));
+  }
+  to {
+    clip-path: circle(var(--fr, 150%) at var(--fx, 50%) var(--fy, 50%));
+  }
+}
+
+/* #17: shards fly from the tap when the last open role fills, gone within 360ms. */
+.burst {
+  position: absolute;
+  left: var(--fx, 50%);
+  top: var(--fy, 50%);
+  z-index: 2;
+  pointer-events: none;
+}
+
+.burst i {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 2px;
+  background: #fff;
+  opacity: 0;
+  animation: burst-bit 360ms var(--ease-out) 220ms both;
+}
+
+.burst i:nth-child(3n) {
+  width: 4px;
+  height: 4px;
+}
+
+@keyframes burst-bit {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) scale(0.4);
+  }
+}
+
+/* #4: one pill glides behind the chosen answer. */
+.seg {
+  position: relative;
+  isolation: isolate;
+}
+
+.seg-pill {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 0;
+  z-index: -1;
+  border-radius: 999px;
+  background: var(--page);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.seg.has-pill label:has(input:checked) {
+  background: transparent;
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .seg-pill {
+    transition:
+      transform 240ms cubic-bezier(0.2, 0, 0, 1),
+      width 240ms cubic-bezier(0.2, 0, 0, 1);
+  }
+}
+
+/* #7: "Are you sure?" grows out of the button that was tapped. */
+.confirm-ask {
+  transition: opacity 150ms var(--ease-out);
+}
+
+@starting-style {
+  .confirm-ask {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .confirm-ask {
+    transition:
+      opacity 150ms var(--ease-out),
+      transform 150ms var(--ease-out);
+  }
+  @starting-style {
+    .confirm-ask {
+      opacity: 0;
+      transform: scale(0.95);
+    }
+  }
+}
+
+/* #13: PIN rules tick off as you type. */
+.rules {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+
+.rules li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: color 150ms ease;
+}
+
+.rules li.met {
+  color: var(--positive);
+}
+
+.rule-tick {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  border: 1.5px solid currentColor;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+.rules li.met .rule-tick {
+  background: var(--positive);
+  border-color: var(--positive);
+  color: var(--page);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rules li.met .rule-tick svg {
+    animation: tick-in 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+}
+
+@keyframes tick-in {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
 }
 
 /* Reduced motion keeps colour and opacity changes, and drops movement. */
