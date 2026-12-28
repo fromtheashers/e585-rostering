@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { firstGroup } from "@/lib/data";
 import { createGroup } from "@/lib/actions";
 import { Mark } from "@/components/ui";
-import { StateForm, SubmitButton, TimezoneInput } from "@/components/client";
+import { NewPinFields, StateForm, SubmitButton, TimezoneInput } from "@/components/client";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Set up" };
@@ -33,18 +33,8 @@ export default async function Setup() {
           <input className="input" id="owner" name="owner" placeholder="First and last name" required maxLength={60} autoComplete="name" />
         </div>
         <div className="field">
-          <label htmlFor="pin">Your PIN</label>
-          <span className="hint">4 to 6 digits. Everyone makes their own PIN; yours signs you in as the owner.</span>
-          <input
-            className="input pin"
-            id="pin"
-            name="pin"
-            type="password" inputMode="numeric"
-            pattern="[0-9]{4,6}"
-            maxLength={6}
-            required
-            autoComplete="new-password"
-          />
+          <NewPinFields pinLabel="Your PIN" confirm={false} />
+          <span className="hint">Everyone makes their own PIN; yours signs you in as the owner.</span>
         </div>
         <p className="small muted">
           The five roles are added for you: Praise, Worship, Play Guitar, SongSheets and Games (optional). You can

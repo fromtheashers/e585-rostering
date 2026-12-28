@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { Person } from "@/db/schema";
 import { JEWELS, firstName, initials, jewel } from "@/lib/palette";
 import { Pending } from "./optimistic";
+import { Fill, FillScope } from "./motion";
 
 export function jewelStyle(hue: number): CSSProperties {
   return { "--jewel": jewel(hue).value } as CSSProperties;
@@ -108,30 +109,41 @@ export function Window({
 }) {
   return (
     <div className="window-frame">
-      <ul className="window" style={{ "--n": panes.length } as CSSProperties} aria-label={label}>
-        {panes.map((p) => {
-          if (p.person && !p.suggested) {
-            const filled = <FilledPane pane={p} person={p.person} mine={p.person.id === meId} href={href(p.roleId)} />;
-            if (meetingId === undefined) return <li key={p.roleId}>{filled}</li>;
+      <FillScope>
+        <ul className="window" style={{ "--n": panes.length } as CSSProperties} aria-label={label}>
+          {panes.map((p) => {
+            if (p.person && !p.suggested) {
+              const filled = <FilledPane pane={p} person={p.person} mine={p.person.id === meId} href={href(p.roleId)} />;
+              if (meetingId === undefined) return <li key={p.roleId}>{filled}</li>;
+              return (
+                <li key={p.roleId}>
+                  <Pending on={dropKey(meetingId, p.roleId)} show={<OpenPane pane={p} />}>
+                    <Fill burst={p.required && openCount(panes) === 0}>{filled}</Fill>
+                  </Pending>
+                </li>
+              );
+            }
+            const open = <OpenPane pane={p}>{openAction?.(p)}</OpenPane>;
+            if (meetingId === undefined || !me) return <li key={p.roleId}>{open}</li>;
+            // Taking the last open role that's needed finishes the Friday's roster.
+            const last = p.required && openCount(panes) === 1;
             return (
               <li key={p.roleId}>
-                <Pending on={dropKey(meetingId, p.roleId)} show={<OpenPane pane={p} />}>
-                  {filled}
+                <Pending
+                  on={takeKey(meetingId, p.roleId)}
+                  show={
+                    <Fill burst={last}>
+                      <FilledPane pane={p} person={me} mine href={href(p.roleId)} />
+                    </Fill>
+                  }
+                >
+                  {open}
                 </Pending>
               </li>
             );
-          }
-          const open = <OpenPane pane={p}>{openAction?.(p)}</OpenPane>;
-          if (meetingId === undefined || !me) return <li key={p.roleId}>{open}</li>;
-          return (
-            <li key={p.roleId}>
-              <Pending on={takeKey(meetingId, p.roleId)} show={<FilledPane pane={p} person={me} mine href={href(p.roleId)} />}>
-                {open}
-              </Pending>
-            </li>
-          );
-        })}
-      </ul>
+          })}
+        </ul>
+      </FillScope>
     </div>
   );
 }
