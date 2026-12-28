@@ -102,3 +102,29 @@ export function Fill({ burst = false, children }: { burst?: boolean; children: R
     </span>
   );
 }
+
+/**
+ * A small count that changes because of something you did. The new number pushes the old one
+ * out: up when it went up, down when it went down. The first paint, and reduced motion, just
+ * show the number. A second change mid-push starts again from what is showing.
+ */
+export function PushNumber({ value }: { value: number }) {
+  const [s, setS] = useState({ now: value, was: null as number | null, dir: 0, n: 0 });
+  if (s.now !== value) {
+    const moving = !reducedMotion() && !document.hidden;
+    setS({ now: value, was: moving ? s.now : null, dir: value > s.now ? 1 : -1, n: s.n + 1 });
+  }
+  const style = { "--dir": s.dir } as CSSProperties;
+  return (
+    <span className="push num">
+      {s.was !== null ? (
+        <span key={`out${s.n}`} className="push-out" style={style} aria-hidden onAnimationEnd={() => setS((x) => (x.n === s.n ? { ...x, was: null } : x))}>
+          {s.was}
+        </span>
+      ) : null}
+      <span key={`in${s.n}`} className={s.was !== null ? "push-in" : undefined} style={style}>
+        {s.now}
+      </span>
+    </span>
+  );
+}

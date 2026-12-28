@@ -2,9 +2,10 @@ import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { activePeople, activeRoles, assignmentsFor, availabilityFor, offersFor, songsFor, upcomingMeetings } from "@/lib/data";
 import { memberContext } from "@/lib/guard";
-import { greetingFor, myRoles, panesFor, setsFor } from "@/lib/roster";
+import { myRoles, panesFor, setsFor } from "@/lib/roster";
 import { longDate, prettyTime, relativeFriday, shortDate } from "@/lib/dates";
-import { MiniPanes, StatusPill, Window, openCount } from "@/components/ui";
+import { MiniPanes, StatusPill, Window } from "@/components/ui";
+import { LiveGreeting } from "@/components/live-counts";
 import { OpenRoleAction } from "@/components/offer";
 import { SongSets } from "@/components/songs";
 
@@ -40,7 +41,6 @@ export default async function Home({ params }: { params: Promise<{ token: string
   }
 
   const panes = panesFor(next.id, roles, assignments, people);
-  const mine = myRoles(panes, me.id);
   const when = relativeFriday(today, next.date);
   const href = `${base}/m/${next.date}`;
   const songRoles = roles.filter((r) => r.hasSongs);
@@ -49,7 +49,14 @@ export default async function Home({ params }: { params: Promise<{ token: string
   return (
     <main id="main-content" tabIndex={-1} className="shell page">
       <div>
-        <h1 className="greeting">{greetingFor({ me, mine, open: openCount(panes), when })}</h1>
+        <h1 className="greeting">
+          <LiveGreeting
+            me={{ id: me.id, name: me.name, hue: me.hue }}
+            panes={panes.map((p) => ({ ...p, person: p.person && { id: p.person.id, name: p.person.name, hue: p.person.hue } }))}
+            meetingId={next.id}
+            when={when}
+          />
+        </h1>
         <p className="lede">
           {longDate(next.date)} · {prettyTime(next.startTime ?? group.startTime)}
         </p>

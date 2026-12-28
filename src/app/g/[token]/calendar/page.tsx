@@ -7,6 +7,7 @@ import { addMonths, fridaysInMonth, monthKey, monthName, prettyTime } from "@/li
 import { Hidden, MiniPanes, StatusPill } from "@/components/ui";
 import { ConfirmButton } from "@/components/client";
 import { Pending, SaveForm } from "@/components/optimistic";
+import { MonthCount } from "@/components/live-counts";
 
 export const metadata = { title: "Calendar" };
 
@@ -60,13 +61,12 @@ export default async function CalendarPage({
 
       {months.map((month) => {
         const fridays = fridaysInMonth(month);
-        const count = fridays.filter((d) => meetings.some((m) => m.date === d)).length;
         return (
           <section key={month} className="month panel flush" aria-labelledby={`m-${month}`}>
             <div className="section-head" style={{ paddingTop: 16, marginBottom: 0 }}>
               <h2 id={`m-${month}`}>{monthName(month)}</h2>
               <span className="aside">
-                {count === 0 ? "No meetings" : `${count} ${count === 1 ? "meeting" : "meetings"}`}
+                <MonthCount fridays={fridays} meetingDates={meetings.filter((m) => fridays.includes(m.date)).map((m) => m.date)} />
               </span>
             </div>
             <div>

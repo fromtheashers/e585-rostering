@@ -5,6 +5,7 @@ import { organiserContext } from "@/lib/guard";
 import { addPerson, renamePerson, resetPin, setAccess, setPersonActive, setPersonHue } from "@/lib/actions";
 import { JEWELS, firstName } from "@/lib/palette";
 import { Avatar, Hidden } from "@/components/ui";
+import { PushNumber } from "@/components/motion";
 import { ConfirmButton, StateForm, SubmitButton, Toast } from "@/components/client";
 
 export const metadata = { title: "People" };
@@ -54,7 +55,9 @@ export default async function People({
       <section aria-labelledby="list-h">
         <div className="section-head">
           <h2 id="list-h">On the list</h2>
-          <span className="aside num">{active.length} {active.length === 1 ? "person" : "people"}</span>
+          <span className="aside num">
+            <PushNumber value={active.length} /> {active.length === 1 ? "person" : "people"}
+          </span>
         </div>
         {active.length === 0 ? (
           <p className="small muted">Nobody yet. Add the first name above.</p>
