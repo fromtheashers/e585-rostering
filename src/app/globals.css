@@ -1769,3 +1769,45 @@ details.disclose[open] > summary svg {
 .row.pick > .row-main {
   flex: 1 1 200px;
 }
+
+/* N8: a count pushes its old value out, up for more and down for less (220ms). */
+.push {
+  display: inline-grid;
+  overflow: clip;
+  justify-items: end;
+  vertical-align: bottom;
+}
+
+.push > * {
+  grid-area: 1 / 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .push-in {
+    animation: push-in 220ms var(--ease-out) both;
+  }
+
+  .push-out {
+    animation: push-out 220ms var(--ease-out) both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .push-out {
+    display: none;
+  }
+}
+
+@keyframes push-in {
+  from {
+    transform: translateY(calc(var(--dir) * 100%));
+    opacity: 0;
+  }
+}
+
+@keyframes push-out {
+  to {
+    transform: translateY(calc(var(--dir) * -100%));
+    opacity: 0;
+  }
+}

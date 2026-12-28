@@ -64,7 +64,7 @@ export function coverText(opts: { roleName: string; date: string; link: string }
   return `Can anyone cover ${opts.roleName} on ${shortDate(opts.date)}? Tap the link if you can: ${opts.link}`;
 }
 
-export function greetingFor(opts: { me: Person; mine: string[]; open: number; when: string }): string {
+export function greetingFor(opts: { me: Pick<Person, "name">; mine: string[]; open: number; when: string }): string {
   const name = firstName(opts.me.name);
   if (opts.mine.length) return `${name}, you're on ${joinList(opts.mine)} ${opts.when}.`;
   if (opts.open > 0) return `${name}, ${opts.open === 1 ? "one slot is" : `${opts.open} slots are`} open ${opts.when}.`;
