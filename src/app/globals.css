@@ -1811,3 +1811,66 @@ details.disclose[open] > summary svg {
     opacity: 0;
   }
 }
+
+/* An answer from a form (saved, or what went wrong) eases in where it appears (180ms). */
+.notice {
+  animation: notice-fade 180ms var(--ease-out);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .notice {
+    animation-name: notice-in;
+  }
+}
+
+@keyframes notice-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes notice-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+/* A copy that worked: the tick springs in (220ms), like the PIN rules' ticks. */
+@media (prefers-reduced-motion: no-preference) {
+  .copied-tick {
+    animation: tick-in 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+}
+
+/*
+ * What a disclosure opens eases in under its summary instead of appearing all at once (180ms),
+ * and fades out a little quicker when it closes (120ms). Only taps animate: a section that is
+ * open when the page loads just shows. Browsers without ::details-content open it instantly.
+ */
+details.disclose::details-content {
+  opacity: 0;
+  transition:
+    opacity 120ms var(--ease-out),
+    content-visibility 120ms allow-discrete;
+}
+
+details.disclose[open]::details-content {
+  opacity: 1;
+  transition-duration: 180ms;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  details.disclose::details-content {
+    translate: 0 -4px;
+    transition:
+      opacity 120ms var(--ease-out),
+      translate 120ms var(--ease-out),
+      content-visibility 120ms allow-discrete;
+  }
+
+  details.disclose[open]::details-content {
+    translate: 0 0;
+    transition-duration: 180ms;
+  }
+}

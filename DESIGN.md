@@ -26,6 +26,8 @@ The roster is a stained-glass window: a member's jewel colour fills an assigned 
 - A pane that fills while the window is on screen spreads its jewel colour from the tap (460ms). Panes already filled when a page opens just appear. Filling the last required role adds a short burst of white shards (360ms), the app's only celebration.
 - Yes / Maybe / No controls have one gliding pill (240ms). Inline confirmations grow from the tapped button (150ms). PIN rules tick off while typing.
 - The loading screen is shaped like the home page, roster window included, with a soft sweep.
+- Disclosures (Edit, More options) ease their contents in under the summary (180ms) and fade out quicker (120ms). Sections open when a page loads just show.
+- A form's answer (saved, or what went wrong) eases in where it appears (180ms), and arrives again on every submit, even when it's the same error. A copy that worked springs its tick in (220ms).
 - Counts beside things you tap (the home heading, a month's meeting count) follow the instant update, not the server. Small counts you change (meetings in a month, people on the list) push up or down (220ms, `PushNumber`); counts that only change between pages just appear.
 
 ## Current verification

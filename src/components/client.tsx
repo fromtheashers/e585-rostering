@@ -152,6 +152,10 @@ export function StateForm({
 }) {
   const [state, formAction] = useActionState(action, undefined);
   const ref = useRef<HTMLFormElement>(null);
+  // Every answer counts as new, even the same error twice, so its notice arrives again and
+  // is read out again instead of sitting there unchanged.
+  const [seen, setSeen] = useState({ state, n: 0 });
+  if (seen.state !== state) setSeen({ state, n: seen.n + 1 });
   useEffect(() => {
     if (state?.ok && resetOnOk) ref.current?.reset();
   }, [state, resetOnOk]);
@@ -159,12 +163,12 @@ export function StateForm({
     <form ref={ref} action={formAction} className={className}>
       {children}
       {state?.error ? (
-        <p className="notice error" role="alert">
+        <p key={`e${seen.n}`} className="notice error" role="alert">
           {state.error}
         </p>
       ) : null}
       {state?.ok ? (
-        <p className="notice ok" role="status">
+        <p key={`o${seen.n}`} className="notice ok" role="status">
           {state.ok}
         </p>
       ) : null}
@@ -192,7 +196,8 @@ export function CopyButton({ text, label = "Copy", done = "Copied", className = 
         }
       }}
     >
-      {copied ? <Check size={16} aria-hidden /> : <Copy size={16} aria-hidden />}
+      {/* The tick pops in so a copy that worked is plain to see; the copy icon comes back quietly. */}
+      {copied ? <Check key="done" className="copied-tick" size={16} aria-hidden /> : <Copy key="copy" size={16} aria-hidden />}
       <span aria-live="polite">{copied ? done : label}</span>
     </button>
   );
