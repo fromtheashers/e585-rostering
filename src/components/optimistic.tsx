@@ -110,6 +110,7 @@ interface Draft {
   title: string;
   artist: string;
   songKey: string;
+  link: string;
 }
 
 const DraftContext = createContext<{ drafts: Draft[]; add: (d: Draft) => void } | null>(null);
@@ -129,6 +130,7 @@ export function DraftRows() {
       <div className="row-main">
         <span className="song-title">{d.title}</span>
         <span className="song-meta">{[d.artist, "led by you"].filter(Boolean).join(" · ")}</span>
+        {d.link ? <span className="song-link">Reference link saving…</span> : null}
       </div>
       <span className={d.songKey ? "key" : "key muted"}>{d.songKey || "–"}</span>
     </div>
@@ -162,10 +164,11 @@ export function AddSongForm({
       title: String(fd.get("title") ?? "").trim(),
       artist: String(fd.get("artist") ?? "").trim(),
       songKey: String(fd.get("songKey") ?? ""),
+      link: String(fd.get("link") ?? "").trim(),
     };
     // Put back what was typed so nothing is lost if the save fails.
     const restore = () => {
-      for (const name of ["title", "artist", "songKey"] as const) {
+      for (const name of ["title", "artist", "songKey", "link"] as const) {
         const el = form.elements.namedItem(name);
         if (el instanceof HTMLInputElement || el instanceof HTMLSelectElement) el.value = draft[name];
       }

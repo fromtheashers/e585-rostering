@@ -11,7 +11,7 @@ What it does:
 - Members don't take roles themselves. For each Friday they offer with **I can do it**, and an admin puts them on.
 - Admins can assign people by hand, or press **Suggest people for open slots** and confirm the suggestions.
 - Admins can change the start time of a single Friday.
-- Praise and Worship leaders add songs (title, artist, key). Open song slots let more people lead a song.
+- Praise and Worship leaders add songs (title, artist, key, reference link). Open song slots let more people lead a song.
 - Anyone can view the read-only roster at the bare address of the app. People who have a PIN can sign in at `/sign-in`.
 - The roster can be copied as text for the group chat.
 

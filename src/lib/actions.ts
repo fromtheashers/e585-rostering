@@ -22,6 +22,7 @@ import {
 import { hashPin, needsRehash, newLinkToken, personSignature, verifyPin } from "./secrets";
 import { addDays, isFriday, prettyTime, shortDate, todayIn } from "./dates";
 import { autofill } from "./autofill";
+import { cleanLink } from "./links";
 import { firstName, nextHue } from "./palette";
 
 const { groups, people, roles, meetings, assignments, songs, availability, rolePreferences, roleOffers, activity, pinFailures } = schema;
@@ -491,12 +492,20 @@ async function nextPosition(meetingId: number, setRoleId: number) {
 
 const KEYS = new Set(["", "C", "C#", "Db", "D", "D#", "Eb", "E", "F", "F#", "Gb", "G", "G#", "Ab", "A", "A#", "Bb", "B", "Cm", "C#m", "Dm", "D#m", "Ebm", "Em", "Fm", "F#m", "Gm", "G#m", "Am", "A#m", "Bbm", "Bm"]);
 
+const BAD_LINK = "That reference link doesn't look like a web address. Copy it from YouTube's Share button.";
+
+/** The reference link box, checked on its own so a bad address is turned back, not dropped. */
+function badLink(form: FormData) {
+  return cleanLink(str(form, "link")) === null;
+}
+
 function songFields(form: FormData) {
   const songKey = str(form, "songKey");
   return {
     title: str(form, "title").slice(0, 120),
     artist: str(form, "artist").slice(0, 120),
     songKey: KEYS.has(songKey) ? songKey : "",
+    link: cleanLink(str(form, "link")) ?? "",
   };
 }
 
@@ -506,6 +515,7 @@ export async function addSong(_: FormState, form: FormData): Promise<FormState> 
   const setRoleId = int(form, "setRoleId");
   const fields = songFields(form);
   if (!fields.title) return { error: "Add the song's title." };
+  if (badLink(form)) return { error: BAD_LINK };
   if (!(await canEditSet(meetingId, setRoleId, me, organiser))) return { error: "Only this set's leader can add songs here. You can open a song slot instead." };
   await db()
     .insert(songs)
@@ -555,6 +565,7 @@ export async function updateSong(_: FormState, form: FormData): Promise<FormStat
   if (!s) return { error: "Only the song's leader or the set leader can change this." };
   const fields = songFields(form);
   if (!fields.title) return { error: "Add the song's title." };
+  if (badLink(form)) return { error: BAD_LINK };
   await db().update(songs).set(fields).where(eq(songs.id, s.id));
   refresh(token);
   return { ok: "Saved" };
@@ -565,7 +576,7 @@ export async function releaseSong(form: FormData) {
   const id = int(form, "songId");
   const [s] = await db().select().from(songs).where(eq(songs.id, id));
   if (!s || s.leaderPersonId !== me.id) return;
-  await db().update(songs).set({ leaderPersonId: null, title: "", artist: "", songKey: "" }).where(eq(songs.id, id));
+  await db().update(songs).set({ leaderPersonId: null, title: "", artist: "", songKey: "", link: "" }).where(eq(songs.id, id));
   const n = await names(s.meetingId, s.setRoleId);
   await log(me, organiser, `gave up a song slot in ${n.role} on ${n.date}`);
   refresh(token);

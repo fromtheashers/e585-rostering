@@ -26,7 +26,7 @@ function RoleFields({ id, role }: { id: string; role?: { name: string; descripti
       </label>
       <label className="check">
         <input type="checkbox" name="hasSongs" defaultChecked={role?.hasSongs ?? false} />
-        Leads a song set (title, artist and key)
+        Leads a song set (title, artist, key and a reference link)
       </label>
     </>
   );
