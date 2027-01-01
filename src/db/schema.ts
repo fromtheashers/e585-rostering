@@ -122,6 +122,8 @@ export const songs = pgTable("songs", {
   title: text("title").notNull().default(""),
   artist: text("artist").notNull().default(""),
   songKey: text("song_key").notNull().default(""),
+  /** A web address (usually YouTube) so everyone knows which version of the song is meant. */
+  link: text("link").notNull().default(""),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

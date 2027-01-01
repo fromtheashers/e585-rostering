@@ -1,0 +1,1 @@
+ALTER TABLE "songs" ADD COLUMN "link" text DEFAULT '' NOT NULL;

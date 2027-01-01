@@ -26,7 +26,7 @@ Built for one small group of friends rather than a church-wide planning tool: no
 
 - The group meets on Fridays, 2 to 3 times a month. The organiser marks which Fridays have a meeting; other Fridays are "No meeting".
 - Roles, one person each: Praise, Worship, Play Guitar, SongSheets, Games. Games is optional; an empty Games slot is never treated as a gap.
-- The Praise leader and the Worship leader each add songs for their set: title, artist and key, all optional.
+- The Praise leader and the Worship leader each add songs for their set: title, artist, key and a reference link (usually YouTube) so everyone learns the same version, all optional except the title.
 - Anyone can add an extra "open song slot" that someone else signs up to lead, so more people can serve.
 - Members offer for open roles on each Friday; an admin (or the owner) puts them on, assigns people directly, or uses auto-fill, which picks people who offered first. Admins can take a role for themselves.
 - The link is shared in a group chat (WhatsApp or Telegram).

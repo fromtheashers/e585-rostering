@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { ArrowDown, ArrowUp, ChevronRight, Plus } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronRight, ExternalLink, Plus } from "lucide-react";
 import type { Person, Role, Song } from "@/db/schema";
 import { addOpenSlot, addSong, claimSong, moveSong, releaseSong, removeSong, updateSong } from "@/lib/actions";
 import { firstName } from "@/lib/palette";
+import { linkLabel } from "@/lib/links";
 import { Avatar, Hidden } from "./ui";
 import { ConfirmButton, StateForm, SubmitButton } from "./client";
 import { AddSongForm, DraftRows, Pending, SaveForm, SongDrafts, UnlessDrafts } from "./optimistic";
@@ -28,7 +29,19 @@ function OpenSlot({ children, readOnly }: { children?: React.ReactNode; readOnly
   );
 }
 
-function SongLine({ song, leaderName, mine }: { song: Pick<Song, "title" | "artist" | "songKey">; leaderName: string; mine: boolean }) {
+/** The song's reference link (usually YouTube), opened in a new tab so the roster stays put. */
+export function SongLink({ href }: { href: string }) {
+  if (!href) return null;
+  const label = linkLabel(href);
+  return (
+    <a className="song-link" href={href} target="_blank" rel="noopener noreferrer">
+      <ExternalLink size={14} aria-hidden />
+      {label === "YouTube" ? "Watch on YouTube" : `Reference on ${label}`}
+    </a>
+  );
+}
+
+function SongLine({ song, leaderName, mine }: { song: Pick<Song, "title" | "artist" | "songKey" | "link">; leaderName: string; mine: boolean }) {
   const title = song.title || (mine ? "Add your song" : "Song to be picked");
   return (
     <div className="row-main">
@@ -36,6 +49,7 @@ function SongLine({ song, leaderName, mine }: { song: Pick<Song, "title" | "arti
         {title}
       </span>
       <span className="song-meta">{[song.artist, `led by ${mine ? "you" : firstName(leaderName)}`].filter(Boolean).join(" · ")}</span>
+      <SongLink href={song.link} />
     </div>
   );
 }
@@ -208,6 +222,26 @@ function SongFields({
             ))}
           </select>
         </div>
+      </div>
+      <div className="field">
+        <label htmlFor={`${id}-link`}>Reference link</label>
+        <input
+          className="input"
+          id={`${id}-link`}
+          name="link"
+          defaultValue={song?.link}
+          type="text"
+          inputMode="url"
+          placeholder="Paste a YouTube link"
+          maxLength={500}
+          autoComplete="off"
+          autoCapitalize="off"
+          spellCheck={false}
+          aria-describedby={`${id}-link-hint`}
+        />
+        <span className="small muted" id={`${id}-link-hint`}>
+          So everyone learns the same version of the song.
+        </span>
       </div>
       <div>
         {song ? (
