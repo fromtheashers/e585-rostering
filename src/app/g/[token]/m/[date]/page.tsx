@@ -26,6 +26,8 @@ import { AutoSeg, AutoSelect, ConfirmButton, CopyButton, ShareButtons, SubmitBut
 import { Pending, SaveForm } from "@/components/optimistic";
 import type { Person } from "@/db/schema";
 import { SongSets } from "@/components/songs";
+import { ConfirmPanel } from "@/components/confirm";
+import { allFilled, confirmText } from "@/lib/confirm";
 import { headers } from "next/headers";
 
 const LEVEL_LABEL = { love: "Loves this", happy: "Happy to", rather_not: "Rather not" } as const;
@@ -62,6 +64,7 @@ export default async function MeetingPage({ params }: { params: Promise<{ token:
   const proto = host.startsWith("localhost") ? "http" : "https";
   const link = `${proto}://${host}${base}/m/${date}`;
   const past = date < today;
+  const ready = organiser && !past && allFilled(panes);
   const offeredBy = (personId: number, roleId: number) => offers.some((o) => o.personId === personId && o.roleId === roleId);
   const action = (p: PaneData) => (
     <OpenRoleAction token={token} meetingId={meeting.id} pane={p} organiser={organiser} offered={offeredBy(me.id, p.roleId)} />
@@ -121,6 +124,13 @@ export default async function MeetingPage({ params }: { params: Promise<{ token:
             me={me}
             openAction={(p) => (past ? null : action(p))}
           />
+
+          {ready ? (
+            <ConfirmPanel
+              id="confirm-h"
+              text={confirmText({ date: longDate(date), time: prettyTime(meeting.startTime ?? group.startTime), panes, songs, link })}
+            />
+          ) : null}
 
           <section aria-labelledby="roles-h">
             <div className="section-head">
