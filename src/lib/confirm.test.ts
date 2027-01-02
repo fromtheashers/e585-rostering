@@ -26,13 +26,12 @@ test("not ready when there are no roles or nobody at all", () => {
   assert.equal(allFilled([empty("Games", false)]), false);
 });
 
-test("lists who is on each role, skips empty optional roles, and adds songs and the link", () => {
+test("lists who is on each role and the songs, skips empty optional roles, and asks nothing", () => {
   const text = confirmText({
     date: "Friday 8 January",
     time: "7:30pm",
     panes: [on("Praise", "Jo Tan"), on("Worship", "Sam Lee"), empty("Games", false)],
     songs: [{ title: "Way Maker", songKey: "E" }, { title: "  ", songKey: "" }, { title: "Goodness of God", songKey: "" }],
-    link: "https://example.com/m/2027-01-08",
   });
   assert.equal(
     text,
@@ -43,9 +42,6 @@ test("lists who is on each role, skips empty optional roles, and adds songs and 
       "Worship: Sam Lee",
       "",
       "Songs: Way Maker (E), Goodness of God",
-      "",
-      "Please reply 👍 to confirm your role. If you can't make it, let me know or tap \"I can't make it\" here:",
-      "https://example.com/m/2027-01-08",
     ].join("\n"),
   );
 });

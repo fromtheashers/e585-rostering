@@ -128,7 +128,7 @@ export default async function MeetingPage({ params }: { params: Promise<{ token:
           {ready ? (
             <ConfirmPanel
               id="confirm-h"
-              text={confirmText({ date: longDate(date), time: prettyTime(meeting.startTime ?? group.startTime), panes, songs, link })}
+              text={confirmText({ date: longDate(date), time: prettyTime(meeting.startTime ?? group.startTime), panes, songs })}
             />
           ) : null}
 

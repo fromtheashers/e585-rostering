@@ -10,7 +10,6 @@ import { OpenRoleAction } from "@/components/offer";
 import { SongSets } from "@/components/songs";
 import { ConfirmPanel } from "@/components/confirm";
 import { allFilled, confirmText } from "@/lib/confirm";
-import { headers } from "next/headers";
 
 export default async function Home({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
@@ -50,14 +49,11 @@ export default async function Home({ params }: { params: Promise<{ token: string
   const sets = setsFor(next.id, songRoles, panes, people, songs);
   let confirm: string | null = null;
   if (organiser && allFilled(panes)) {
-    const host = (await headers()).get("host") ?? "";
-    const proto = host.startsWith("localhost") ? "http" : "https";
     confirm = confirmText({
       date: longDate(next.date),
       time: prettyTime(next.startTime ?? group.startTime),
       panes,
       songs: songs.filter((s) => s.meetingId === next.id),
-      link: `${proto}://${host}${href}`,
     });
   }
 

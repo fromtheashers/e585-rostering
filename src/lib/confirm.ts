@@ -23,8 +23,8 @@ export function allFilled(panes: ConfirmPane[]): boolean {
   return panes.length > 0 && panes.filter((p) => p.required).every(filled) && panes.some(filled);
 }
 
-/** Plain text for the group chat, asking everyone on the roster to confirm. */
-export function confirmText(opts: { date: string; time: string; panes: ConfirmPane[]; songs: ConfirmSong[]; link: string }): string {
+/** A plain receipt for the group chat: who is serving and the songs. No call to action. */
+export function confirmText(opts: { date: string; time: string; panes: ConfirmPane[]; songs: ConfirmSong[] }): string {
   const lines = [`Serving on ${opts.date}${opts.time ? `, ${opts.time}` : ""}`, ""];
   for (const p of opts.panes) {
     if (filled(p)) lines.push(`${p.roleName}: ${p.person!.name}`);
@@ -33,6 +33,5 @@ export function confirmText(opts: { date: string; time: string; panes: ConfirmPa
   if (set.length) {
     lines.push("", `Songs: ${set.map((s) => (s.songKey ? `${s.title} (${s.songKey})` : s.title)).join(", ")}`);
   }
-  lines.push("", "Please reply 👍 to confirm your role. If you can't make it, let me know or tap \"I can't make it\" here:", opts.link);
   return lines.join("\n");
 }
