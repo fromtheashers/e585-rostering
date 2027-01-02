@@ -8,6 +8,9 @@ import { MiniPanes, StatusPill, Window } from "@/components/ui";
 import { LiveGreeting } from "@/components/live-counts";
 import { OpenRoleAction } from "@/components/offer";
 import { SongSets } from "@/components/songs";
+import { ConfirmPanel } from "@/components/confirm";
+import { allFilled, confirmText } from "@/lib/confirm";
+import { headers } from "next/headers";
 
 export default async function Home({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
@@ -45,6 +48,18 @@ export default async function Home({ params }: { params: Promise<{ token: string
   const href = `${base}/m/${next.date}`;
   const songRoles = roles.filter((r) => r.hasSongs);
   const sets = setsFor(next.id, songRoles, panes, people, songs);
+  let confirm: string | null = null;
+  if (organiser && allFilled(panes)) {
+    const host = (await headers()).get("host") ?? "";
+    const proto = host.startsWith("localhost") ? "http" : "https";
+    confirm = confirmText({
+      date: longDate(next.date),
+      time: prettyTime(next.startTime ?? group.startTime),
+      panes,
+      songs: songs.filter((s) => s.meetingId === next.id),
+      link: `${proto}://${host}${href}`,
+    });
+  }
 
   return (
     <main id="main-content" tabIndex={-1} className="shell page">
@@ -87,6 +102,8 @@ export default async function Home({ params }: { params: Promise<{ token: string
               )}
             />
           </section>
+
+          {confirm ? <ConfirmPanel id="confirm-h" text={confirm} /> : null}
 
           {songRoles.length ? (
             <section aria-labelledby="songs-h" className="panel">
