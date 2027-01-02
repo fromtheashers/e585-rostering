@@ -2,8 +2,8 @@ import { CheckCircle2 } from "lucide-react";
 import { CopyButton, ShareButtons } from "@/components/client";
 
 /**
- * Shown to admins once every required role for a Friday has someone: a ready-made message
- * listing who is serving, to paste into the group chat so people confirm their roles.
+ * Shown to admins once every required role for a Friday has someone: a ready-made receipt
+ * listing who is serving, to paste into the group chat.
  */
 export function ConfirmPanel({ text, id }: { text: string; id: string }) {
   return (
@@ -14,7 +14,7 @@ export function ConfirmPanel({ text, id }: { text: string; id: string }) {
           Every role is filled
         </h2>
       </div>
-      <p className="small muted">Send this to the group chat so everyone confirms their role.</p>
+      <p className="small muted">Send this to the group chat as a record of who&rsquo;s serving.</p>
       <pre className="copybox">{text}</pre>
       <div className="actions">
         <CopyButton text={text} label="Copy confirmation" className="btn sm primary" />
